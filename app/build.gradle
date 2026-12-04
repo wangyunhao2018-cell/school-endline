@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+android {
+    namespace 'com.fangxuexian.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.fangxuexian.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 14
+        versionName "1.14"
+    }
+    signingConfigs {
+        // 永久签名库：位于工程 signing/ 目录，所有后续版本必须复用，
+        // 否则 Android 会视为不同应用，导致无法覆盖安装、用户数据丢失。
+        release {
+            storeFile file('../signing/fangxuexian.jks')
+            storePassword System.getenv('FXX_STORE_PASS') ?: '123456789'
+            keyAlias 'fangxuexian'
+            keyPassword System.getenv('FXX_KEY_PASS') ?: '123456789'
+            // v1 + v2 + v3 签名，兼容 Android 7.0 ~ 14
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            // debug 也用同一证书，保证 debug/release 互相可覆盖
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

@@ -1,0 +1,25 @@
+# 签名库与密钥（泄露后他人可冒充签名，绝对不能上传）
+signing/
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# 构建产物与 APK
+*.apk
+app/build/
+build/
+.gradle/
+local.properties
+
+# 备份与临时文件
+*.bak
+*.bak-*
+*.orig
+*.tmp
+.DS_Store
+
+# IDE
+.idea/
+*.iml
+.vscode/
