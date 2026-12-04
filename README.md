@@ -1,35 +1,137 @@
-# 放学线 Android 项目
+# 放学线 · School Endline
 
-完整原型打包成离线 WebView 应用，数据保存在手机本地。
+> 把每一次接送，都走成一条看得见的线。
 
-## 用 Android Studio 生成 APK
-1. 安装 Android Studio（Hedgehog 及以上），File → Open，选这个文件夹。
-2. 等 Gradle 同步完成（首次会自动下载 SDK 34）。
-3. 菜单 Build → Build Bundle(s) / APK(s) → Build APK(s)。
-4. 点右下角 locate，得到 app/build/outputs/apk/debug/app-debug.apk，传到手机安装即可。
+放学线是一个为接送孩子而生的轻量记账本。它不联网、不注册、不收集任何信息，只安安静静地躺在手机里，替你记下每一节课的时间、每一次缴费的分量，和每一段陪孩子走过的路。
 
-## 命令行
-./gradlew assembleDebug   （需要已装 Android SDK，并设置 ANDROID_HOME）
+从周一的第一节课，到周末的最后一站；从一张缴费单，到一枚小小的打卡印记——所有琐碎，都在这里被妥帖收好。
 
-## 网页内容在哪
-app/src/main/assets/www/index.html（完整原型）。字体来自 Google Fonts，联网时用，离线自动回退系统字体。
+---
 
-## 签名与覆盖安装（重要）
-- 签名库固定在 `signing/fangxuexian.jks`，配置写在 `app/build.gradle`，**永不删除、永不重新生成**。
-- 密码通过环境变量 `FXX_STORE_PASS` / `FXX_KEY_PASS` 提供，构建前先 export。
-- **debug 与 release 用同一证书**，两者可互相覆盖安装，不会丢数据。
-- 升级只需安装新 APK，**不要卸载旧版**；卸载会清空 localStorage 里的课程和记录。
-- 若换电脑构建，必须把这同一个 jks 拷过去，否则签名变化导致无法覆盖。
-- 升级/换机前可在 App「设置 → 数据备份」导出 JSON，装好新版再导入。
+## 它是什么
 
-## 构建命令
-先设置环境变量：
+一款离线运行的 Android WebView 应用。所有数据保存在手机本地，打开即用，无账号，无云端。
+
+界面以「车票与路线」为意象：课程是一张张车票，打卡是一次次打孔，足迹是一枚枚印章。日子久了，翻开看，就是孩子成长的一张年历。
+
+---
+
+## 功能介绍
+
+### 今日 · 此刻正在发生
+
+首页只回答一个问题：**现在，该去哪？**
+
+- 下一节课的名称、时间、地点与授课老师，一目了然
+- 课前提醒按你的设定准时到达通知栏（提前 15 分钟 / 30 分钟 / 1 小时）
+- 到站打卡，轻轻一点，一枚印记落下
+
+### 周图 · 一周的脉络
+
+以周为单位铺开课程表，周一为一周之始。哪天有课、哪天空闲，一眼望尽。
+
+### 线路 · 每一门课的故事
+
+这里是所有课程的集合，每一张卡片都是一条线路：
+
+- **上课时间**：可设多个时段，支持校内、校外两种场景
+- **课次与费用**：可填课次与缴费金额，自动算出每节课的单价；也可以选择「课次不限」，让课程不受次数束缚
+- **缴费记录**：每一期独立记录缴费日期与首课日期，可编辑、可删除，过往花费清清楚楚
+- **打卡小点**：卡片下方一排小小的圆点，实心是到过，空心是未至；请假与机构停课各有颜色，不混淆
+- **补录**：忘打卡了也没关系，回到过去补一枚印记
+
+### 足迹 · 时间留下的痕
+
+日历以周一开头，一个月的打卡与请假、停课与待上，尽收其中。每一门课的全月次数，在下方静静列着。
+
+### 考勤 · 三种状态，各自分明
+
+| 状态 | 含义 | 课时 |
+|---|---|---|
+| 打卡 | 如约而至 | 计入 |
+| 请假 | 个人原因缺席 | 不计 |
+| 停课 | 机构原因停课 | 不计 |
+
+请假与停课分列统计，不把机构的安排记在孩子头上。
+
+### 数据 · 你的，始终是你的
+
+- **本地存储**：所有课程、记录、设置都留在手机里
+- **一键备份**：设置页可导出 JSON 备份，换机或升级后导入即可
+- **多孩子管理**：可为多个孩子分别建立档案，互不干扰
+- **覆盖安装**：debug 与 release 使用同一签名，升级不必卸载，数据不会丢
+
+### 外观 · 三种心情
+
+| 主题 | 气质 |
+|---|---|
+| 放学线 | 深绿底 + 线路黄，沉静而明亮 |
+| 童趣 | 小豆陪伴，星星点点 |
+| 极简 | 黑白细线，大数字，克制 |
+
+图标、字体、图形全部本地内嵌，离线也是完整的模样。
+
+---
+
+## 技术一览
+
+- **宿主**：Android WebView（minSdk 24 / targetSdk 34）
+- **界面**：原生 HTML + 自研 dc-runtime 模板引擎
+- **定时**：AlarmManager + 通知渠道，开机自恢复
+- **数据**：localStorage + JSON 备份
+- **图形**：全矢量 SVG + 自适应图标（含 Android 13 单色图标）
+- **字体**：Noto Sans SC 子集内嵌，离线可用
+
+---
+
+## 项目结构
+
+```
+app/src/main/
+├── assets/www/          # Web 原型（index.html + 运行时）
+├── java/.../MainActivity.java        # WebView 宿主、通知权限、文件读写
+├── java/.../ScheduleReminder.java    # 上课提醒闹钟与通知
+└── res/                 # 图标、主题、通知小图标
+```
+
+---
+
+## 构建说明
+
+### 环境
+- Android Studio Hedgehog 及以上，或 Gradle 8.7 + JDK 17
+- Android SDK 34
+
+### 关于签名（重要）
+
+签名库**不包含在本仓库中**（`.gitignore` 已排除 `signing/` 与所有 `.jks` 文件）。这是为了保护签名私钥——一旦泄露，他人可冒充你的身份发布应用。
+
+自行构建 release 包前，请准备一个 JKS 签名库，放在 `signing/fangxuexian.jks`，并配置：
+
 ```bash
-export FXX_STORE_PASS='<签名库密码>'
-export FXX_KEY_PASS='<签名库密码>'
-export JAVA_HOME='D:/_backup_hermes_20261105/tools/jdk21'
-export ANDROID_HOME='F:/Programs/Android/Local AndroidSdk'
-export GRADLE_USER_HOME='D:/Hermes/.hermes/cache/scratch/gradle-home'
+export FXX_STORE_PASS='你的签名库密码'
+export FXX_KEY_PASS='你的密钥密码'
+```
+
+`app/build.gradle` 中 debug 与 release 共用同一签名配置，**请务必长期使用同一个签名库**：签名变了，Android 会视为不同应用，覆盖安装会失败，旧数据也会丢失。
+
+构建命令：
+
+```bash
 gradle clean assembleDebug assembleRelease --no-daemon
 ```
-产物在 `app/build/outputs/apk/{debug,release}/`。
+
+产物位于 `app/build/outputs/apk/{debug,release}/`。
+
+### 升级
+直接安装新 APK 即可，**不要卸载旧版**。卸载会清空本地数据。
+
+---
+
+## 写在最后
+
+这只是一个小工具。它不催促，不打扰，也不替你做决定。
+
+它只是在你忙碌的时候，替你记着：周三傍晚六点半，有一节游泳课；十一月的日历上，已经落下二十二枚小小的印章。
+
+日子就这样，一格一格，走成了线。
